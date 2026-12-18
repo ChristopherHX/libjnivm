@@ -952,7 +952,11 @@ jint JNI_GetDefaultJavaVMInitArgs(void*);
 jint JNI_CreateJavaVM(JavaVM**, JNIEnv**, void*);
 jint JNI_GetCreatedJavaVMs(JavaVM**, jsize, jsize*);
 #define JNIIMPORT
-#define JNIEXPORT  __attribute__ ((visibility ("default")))
+#if defined(_WIN32) && defined(_MSC_VER) && !defined(__clang__)
+#define JNIEXPORT __declspec(dllexport)
+#else
+#define JNIEXPORT __attribute__ ((visibility ("default")))
+#endif
 #define JNICALL
 /*
  * Prototypes for functions exported by loadable shared libs.  These are
@@ -972,6 +976,7 @@ JNIEXPORT void JNI_OnUnload(JavaVM* vm, void* reserved);
 #define JNI_VERSION_1_2 0x00010002
 #define JNI_VERSION_1_4 0x00010004
 #define JNI_VERSION_1_6 0x00010006
+#define JNI_VERSION_1_8 0x00010008
 #define JNI_OK          (0)         /* no error */
 #define JNI_ERR         (-1)        /* generic error */
 #define JNI_EDETACHED   (-2)        /* thread detached from the VM */
