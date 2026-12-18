@@ -16,6 +16,13 @@ jvalue Method::jinvoke(jnivm::ENV &env, jclass cl, jvalue* l) {
 	if(signature.empty()) {
 		throw std::runtime_error("jni signature is empty");
 	}
+	if(!native && !nativehandle) {
+		// Unresolved method without an implementation: return the default value
+		// instead of dispatching back into this method forever.
+		jvalue ret;
+		memset(&ret, 0, sizeof(ret));
+		return ret;
+	}
 	jvalue ret;
 	auto type = signature[signature.find_last_of(')') + 1];
 	switch (type) {
@@ -60,6 +67,13 @@ jvalue Method::jinvoke(jnivm::ENV &env, jclass cl, jvalue* l) {
 jvalue Method::jinvoke(jnivm::ENV &env, jobject obj, jvalue* l) {
 	if(signature.empty()) {
 		throw std::runtime_error("jni signature is empty");
+	}
+	if(!native && !nativehandle) {
+		// Unresolved method without an implementation: return the default value
+		// instead of dispatching back into this method forever.
+		jvalue ret;
+		memset(&ret, 0, sizeof(ret));
+		return ret;
 	}
 	jvalue ret;
 	auto type = signature[signature.find_last_of(')') + 1];

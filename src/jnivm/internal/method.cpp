@@ -166,7 +166,7 @@ template<> jobject jnivm::defaultVal(ENV* env, std::string signature) {
 }
 
 static Method* findNonVirtualOverload(Class*cl, Method*mid) {
-    if(!cl) {
+    if(!cl || !mid) {
         return mid;
     }
     auto res = std::find_if(cl->methods.begin(), cl->methods.end(), [mid](auto&& m) {
@@ -180,11 +180,18 @@ static Method* findNonVirtualOverload(Class*cl, Method*mid) {
 }
 
 static Method* findVirtualOverload(jnivm::ENV *env, Class*cl, Method*mid) {
+    if(!cl || !mid) {
+        return mid;
+    }
     auto r = findNonVirtualOverload(cl, mid);
     if(r != nullptr) {
         return r;
     } else {
-        return findVirtualOverload(env, mid->GetBaseClasses(env)[0].get(), mid);
+        auto base = mid->GetBaseClasses(env);
+        if(base.empty() || !base[0]) {
+            return mid;
+        }
+        return findVirtualOverload(env, base[0].get(), mid);
     }
 }
 
